@@ -328,11 +328,26 @@ int main(int ac, char *av[], char * envp[])
 	}
 
 	if (goal) {
-		if (!pl_eval(pl, goal, false)) {
-			int halt_code = get_halt_code(pl);
-			pl_destroy(pl);
-			return halt_code;
-		}
+		int tick = 0;
+		const int max_ticks = 10000;
+
+		do {
+			if (!pl_eval(pl, goal, false)) {
+				int halt_code = get_halt_code(pl);
+				pl_destroy(pl);
+				return halt_code;
+			}
+
+			if (get_cont(pl) && !get_error(pl)) {
+				printf("[tick %d] cont.\n", tick);
+				tick++;
+			} else {
+				break;
+			}
+		} while (tick < max_ticks && !g_tpl_interrupt);
+
+		if (tick >= max_ticks)
+			printf("   tick limit reached (%d ticks).\n", max_ticks);
 	}
 
 	if (get_halt(pl)) {
@@ -411,22 +426,32 @@ int main(int ac, char *av[], char * envp[])
 
 		g_tpl_interrupt = 0;
 
-#if 1
-		pl_eval(pl, src, true);
-#else
-		pl_sub_query *subq;
-		pl_query(pl, src, &subq, 0);
+		// Active logic tick loop: re-evaluate on cont
+		int tick = 0;
+		const int max_ticks = 10000;
 
 		do {
-		} while (pl_redo(subq));
-#endif
+			pl_eval(pl, src, tick == 0);
+
+			if (get_halt(pl))
+				break;
+
+			if (get_cont(pl) && !get_error(pl)) {
+				printf("[tick %d] cont.\n", tick);
+				tick++;
+			} else {
+				break;
+			}
+		} while (tick < max_ticks && !g_tpl_interrupt);
 
 		free(line);
 
 		if (get_halt(pl))
 			break;
 
-		if (!did_dump_vars(pl) && !get_error(pl)) {
+		if (tick >= max_ticks) {
+			printf("   tick limit reached (%d ticks).\n", max_ticks);
+		} else if (!did_dump_vars(pl) && !get_error(pl) && !get_cont(pl)) {
 			if (get_redo(pl))
 				printf(" ");
 			else

@@ -1728,6 +1728,12 @@ bool start(query *q)
 			}
 
 			if (!status || q->abort) {
+				// Active logic: cont stops execution but isn't failure
+				if (q->is_cont) {
+					q->status = true;
+					break;
+				}
+
 				Trace(q, q->st.instr, q->st.cur_ctx, FAIL);
 				q->retry = QUERY_RETRY;
 

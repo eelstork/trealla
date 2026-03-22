@@ -4426,6 +4426,7 @@ bool run(parser *p, const char *prolog_src, bool dump, query **subq, unsigned in
 		}
 
 		p->pl->status = q->status;
+		p->pl->is_cont = q->is_cont;
 		p->pl->error = q->error;
 		p->pl->is_redo = q->is_redo;
 		ok = !q->error;

@@ -27,6 +27,7 @@ int get_halt_code(prolog*);
 bool get_error(prolog*);
 bool get_halt(prolog*);
 bool get_status(prolog*);
+bool get_cont(prolog*);
 bool get_redo(prolog*);
 bool did_dump_vars(prolog*);
 

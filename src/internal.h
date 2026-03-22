@@ -733,6 +733,7 @@ struct query_ {
 	bool eval:1;
 	bool yield_after:1;
 	bool yielded:1;
+	bool is_cont:1;
 	bool is_task:1;
 	bool json:1;
 	bool nl:1;
@@ -890,6 +891,7 @@ struct prolog_ {
 	bool is_query:1;
 	bool halt:1;
 	bool status:1;
+	bool is_cont:1;
 	bool error:1;
 	bool did_dump_vars:1;
 	bool autofail:1;

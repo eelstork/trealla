@@ -18,6 +18,15 @@ bool bif_iso_fail_0(query *q)
 	return false;
 }
 
+// cont/0 - active logic: "still working, ask again next tick"
+// Returns false to stop the conjunction (like fail), but sets
+// is_cont so the main loop knows not to backtrack.
+bool bif_cont_0(query *q)
+{
+	q->is_cont = true;
+	return false;
+}
+
 bool bif_iso_cut_0(query *q)
 {
 	cut(q);
@@ -1210,6 +1219,7 @@ builtins g_control_bifs[] =
 	{"true", 0, bif_iso_true_0, NULL, true, false, BLAH},
 	{"fail", 0, bif_iso_fail_0, NULL, true, false, BLAH},
 	{"false", 0, bif_iso_fail_0, NULL, true, false, BLAH},
+	{"cont", 0, bif_cont_0, NULL, false, false, BLAH},
 	{"!", 0, bif_iso_cut_0, NULL, true, false, BLAH},
 	{",", 2, bif_iso_conjunction_2, ":callable,:callable", true, false, BLAH},
 	{";", 2, bif_iso_disjunction_2, ":callable,:callable", true, false, BLAH},
